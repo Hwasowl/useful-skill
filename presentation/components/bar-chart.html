@@ -1,0 +1,71 @@
+<!-- COMPONENT: bar-chart -->
+<!-- SLOTS: title, bars(N) with label, value, width, color -->
+<!-- REQUIRES: animations.js (data-bars, data-w) -->
+<!-- FIXED: 수평 바, .bar 클래스, data-bars/data-w 속성, border-radius -->
+<!-- VARIANTS:
+  - bar-height: 바 높이 (20px~32px)
+  - bar-colors: 각 행별 색상 (--success, --warning, --danger 등)
+  - label-width: 라벨 열 너비 (48px~80px)
+  - separator: 특정 행 아래 구분선 (border-top dashed)
+  - with-card: .card로 감쌀지 여부
+-->
+
+<section id="bar-chart" class="section" data-label="레이턴시">
+  <div class="wrap" style="max-width:720px;">
+
+    <h2 class="section-title" style="text-align:center;" data-a>P99 레이턴시 추이</h2>
+    <p class="section-subtitle" style="text-align:center;" data-a data-d="1">월별 측정값과 개선 후 결과</p>
+
+    <div class="card" data-a data-d="2">
+      <div data-bars style="display:flex;flex-direction:column;gap:16px;">
+
+        <!-- 1월 -->
+        <div style="display:grid;grid-template-columns:64px 1fr 56px;align-items:center;gap:12px;">
+          <span style="font-size:14px;font-weight:600;">1월</span>
+          <div style="background:var(--muted);border-radius:12px;height:28px;overflow:hidden;">
+            <div class="bar" style="width:0;background:var(--warning);" data-w="44%"></div>
+          </div>
+          <span style="font-size:13px;font-weight:700;color:var(--warning);">3.5s</span>
+        </div>
+
+        <!-- 2월 -->
+        <div style="display:grid;grid-template-columns:64px 1fr 56px;align-items:center;gap:12px;">
+          <span style="font-size:14px;font-weight:600;">2월</span>
+          <div style="background:var(--muted);border-radius:12px;height:28px;overflow:hidden;">
+            <div class="bar" style="width:0;background:var(--danger);" data-w="63%"></div>
+          </div>
+          <span style="font-size:13px;font-weight:700;color:var(--danger);">5.0s</span>
+        </div>
+
+        <!-- 3월 -->
+        <div style="display:grid;grid-template-columns:64px 1fr 56px;align-items:center;gap:12px;">
+          <span style="font-size:14px;font-weight:600;">3월</span>
+          <div style="background:var(--muted);border-radius:12px;height:28px;overflow:hidden;">
+            <div class="bar" style="width:0;background:var(--danger);" data-w="88%"></div>
+          </div>
+          <span style="font-size:13px;font-weight:700;color:var(--danger);">7.0s</span>
+        </div>
+
+        <!-- 4월 -->
+        <div style="display:grid;grid-template-columns:64px 1fr 56px;align-items:center;gap:12px;">
+          <span style="font-size:14px;font-weight:600;">4월</span>
+          <div style="background:var(--muted);border-radius:12px;height:28px;overflow:hidden;">
+            <div class="bar" style="width:0;background:var(--danger);" data-w="100%"></div>
+          </div>
+          <span style="font-size:13px;font-weight:700;color:var(--danger);">8.0s</span>
+        </div>
+
+        <!-- 개선 후 -->
+        <div style="display:grid;grid-template-columns:64px 1fr 56px;align-items:center;gap:12px;margin-top:8px;padding-top:16px;border-top:1px dashed var(--border);">
+          <span style="font-size:14px;font-weight:600;color:var(--success);">개선 후</span>
+          <div style="background:var(--muted);border-radius:12px;height:28px;overflow:hidden;">
+            <div class="bar" style="width:0;background:var(--success);" data-w="11%"></div>
+          </div>
+          <span style="font-size:13px;font-weight:700;color:var(--success);">0.9s</span>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>

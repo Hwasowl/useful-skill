@@ -1,0 +1,22 @@
+<!-- COMPONENT: hero-statement -->
+<!-- SLOTS: text, subtitle -->
+<!-- REQUIRES: keynote/theme.css, animations.js -->
+<!-- FIXED: 100vh, 중앙 정렬, .kn-t 타이틀 -->
+<!-- VARIANTS:
+  - bg-color: --s-bg (accent, dark, 커스텀 hex)
+  - fg-color: --s-fg (#ffffff 등)
+  - subtitle-lines: 부제 줄 수 (0~2)
+  - context-line: 상단 맥락 텍스트 여부 ("2025 Conference" 등)
+  - title-size: --kn-title 오버라이드 (더 크게/작게)
+-->
+
+<section id="hero" data-label="시작" class="section kn"
+  style="--s-bg:#6366f1;--s-fg:#ffffff;">
+  <div class="wrap" style="text-align:center;">
+    <h1 class="kn-t" data-ks>우리가 만드는 것은 제품이 아니라 경험입니다</h1>
+    <p class="kn-b" style="margin-top:clamp(1rem,3vh,2rem);opacity:0.7;" data-ks data-d="1">
+      사용자 중심 설계가 비즈니스를 바꾼 이야기
+    </p>
+    <div class="bob" style="margin-top:clamp(2rem,5vh,4rem);opacity:0.4;font-size:14px;">↓</div>
+  </div>
+</section>

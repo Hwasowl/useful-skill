@@ -1,0 +1,42 @@
+<!-- COMPONENT: collapsible -->
+<!-- SLOTS: title, body -->
+<!-- REQUIRES: components.css (.coll-head, .coll-body) -->
+<!-- FIXED: .coll-head + .coll-body 구조, grid-template-rows 트랜지션 -->
+<!-- VARIANTS:
+  - width: 전체 너비 or max-width 제한 (640px, 720px, 전체)
+  - icon-color: chevron 색상 (--accent, --warning 등)
+  - default-open: 초기 열림 상태 (open 클래스 추가)
+  - body-padding: 내부 패딩 (12px~24px)
+-->
+
+<section id="background" class="section" data-label="배경지식">
+  <div class="wrap" style="max-width:720px;">
+
+    <div class="card" data-a>
+      <div class="coll-head" onclick="this.classList.toggle('open');this.nextElementSibling.classList.toggle('open')">
+        <span class="chev">▶</span>
+        <div>
+          <div style="font-size:16px;font-weight:700;">배경지식: Kotlin Coroutine이란?</div>
+          <div style="font-size:12px;color:var(--muted-fg);margin-top:4px;">클릭하여 펼치기</div>
+        </div>
+      </div>
+      <div class="coll-body">
+        <div style="padding:20px 0 4px;">
+          <p style="font-size:14px;line-height:1.8;color:var(--fg);margin-bottom:16px;">
+            코루틴은 경량 스레드라고 불리지만, 실제로는 스레드 위에서 실행되는 중단 가능한 계산 단위다. 하나의 스레드에서 수천 개의 코루틴을 동시에 실행할 수 있다.
+          </p>
+          <p style="font-size:14px;line-height:1.8;color:var(--fg);margin-bottom:16px;">
+            suspend 함수는 실행을 일시 중단하고 나중에 재개할 수 있다. I/O 대기 중에 스레드를 점유하지 않으므로, 비동기 프로그래밍을 동기 코드처럼 작성할 수 있다.
+          </p>
+          <p style="font-size:14px;line-height:1.8;color:var(--fg);margin-bottom:16px;">
+            Structured Concurrency는 코루틴의 생명주기를 부모-자식 관계로 관리하는 패턴이다. 부모가 취소되면 자식도 함께 취소되므로, 리소스 누수를 방지할 수 있다.
+          </p>
+          <p style="font-size:14px;line-height:1.8;color:var(--fg);">
+            supervisorScope는 자식 코루틴의 실패가 형제에게 전파되지 않도록 격리한다. 필수 서비스와 선택 서비스를 함께 실행할 때 핵심적인 도구다.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>

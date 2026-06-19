@@ -1,0 +1,49 @@
+<!-- COMPONENT: code-compare -->
+<!-- SLOTS: beforeCode, afterCode, compareMetrics(3) -->
+<!-- REQUIRES: highlight.js (window.__CODE__), animations.js (fade-in) -->
+<!-- FIXED: .codeblock 구조, data-code/data-lang 속성, pre 태그 -->
+<!-- VARIANTS:
+  - layout: 1열(단독) or 2열(Before/After 나란히)
+  - lang: data-lang 값 (kotlin, java, typescript, python)
+  - title-color: .codeblock-title 색상 (--danger, --success, --warning, --info)
+  - compare-metrics: 하단 비교 수치 표시 여부 (있으면 3열 grid)
+  - code-height: pre의 max-height 조정 (30vh~50vh)
+-->
+
+<section id="code-compare" class="section" data-label="코드 비교">
+  <div class="wrap">
+
+    <h2 class="section-title" data-a>Before vs After</h2>
+    <p class="section-subtitle" data-a data-d="1">순차 호출을 병렬로 전환한 핵심 코드 변경</p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:24px;" data-a data-d="2">
+
+      <!-- BEFORE -->
+      <div class="codeblock">
+        <div class="codeblock-title" style="color:var(--danger);">BEFORE — 순차 호출</div>
+        <pre data-code="before" data-lang="kotlin"></pre>
+      </div>
+
+      <!-- AFTER -->
+      <div class="codeblock">
+        <div class="codeblock-title" style="color:var(--success);">AFTER — 병렬 호출</div>
+        <pre data-code="after" data-lang="kotlin"></pre>
+      </div>
+
+    </div>
+
+    <!-- 비교 수치 -->
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;max-width:480px;margin:48px auto 0;text-align:center;" data-a data-d="3">
+      <div>
+        <div style="font-size:14px;color:var(--muted-fg);margin-bottom:4px;">순차 실행</div>
+        <div style="font-size:24px;font-weight:800;color:var(--danger);">3,500ms</div>
+      </div>
+      <div style="font-size:24px;color:var(--muted-fg);">→</div>
+      <div>
+        <div style="font-size:14px;color:var(--muted-fg);margin-bottom:4px;">병렬 실행</div>
+        <div style="font-size:24px;font-weight:800;color:var(--success);">~1,200ms</div>
+      </div>
+    </div>
+
+  </div>
+</section>

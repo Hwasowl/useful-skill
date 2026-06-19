@@ -1,0 +1,64 @@
+<!-- COMPONENT: data-table -->
+<!-- SLOTS: columns, rows -->
+<!-- REQUIRES: animations.js (fade-in) -->
+<!-- FIXED: table 구조, border-bottom 행 구분 -->
+<!-- VARIANTS:
+  - column-count: 열 개수 (3~6)
+  - cell-padding: th/td 패딩 (12px~20px)
+  - tag-column: .phase-tag 사용 열 (있으면 해당 열에 배지 스타일)
+  - compact: 행이 많을 때 폰트/패딩 축소
+-->
+
+<section id="strategy" class="section" data-label="전략">
+  <div class="wrap" style="max-width:800px;">
+
+    <h2 class="section-title" style="text-align:center;" data-a>서비스별 타임아웃 전략</h2>
+    <p class="section-subtitle" style="text-align:center;" data-a data-d="1">필수와 선택 서비스를 구분하여 실패 정책을 다르게 적용</p>
+
+    <div class="card" style="padding:0;overflow:hidden;" data-a data-d="2">
+      <table style="width:100%;border-collapse:collapse;font-size:14px;">
+        <thead>
+          <tr style="border-bottom:2px solid var(--border);">
+            <th style="padding:16px 20px;text-align:left;font-weight:700;">서비스</th>
+            <th style="padding:16px 20px;text-align:left;font-weight:700;">분류</th>
+            <th style="padding:16px 20px;text-align:left;font-weight:700;">타임아웃</th>
+            <th style="padding:16px 20px;text-align:left;font-weight:700;">실패 시</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:16px 20px;font-weight:600;">재고 확인</td>
+            <td style="padding:16px 20px;"><span class="phase-tag" style="background:color-mix(in srgb,var(--danger) 15%,transparent);color:var(--danger);">필수</span></td>
+            <td style="padding:16px 20px;">800ms</td>
+            <td style="padding:16px 20px;color:var(--muted-fg);">즉시 에러 반환</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:16px 20px;font-weight:600;">결제 검증</td>
+            <td style="padding:16px 20px;"><span class="phase-tag" style="background:color-mix(in srgb,var(--danger) 15%,transparent);color:var(--danger);">필수</span></td>
+            <td style="padding:16px 20px;">1,200ms</td>
+            <td style="padding:16px 20px;color:var(--muted-fg);">즉시 에러 반환</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:16px 20px;font-weight:600;">배송비 계산</td>
+            <td style="padding:16px 20px;"><span class="phase-tag" style="background:color-mix(in srgb,var(--danger) 15%,transparent);color:var(--danger);">필수</span></td>
+            <td style="padding:16px 20px;">500ms</td>
+            <td style="padding:16px 20px;color:var(--muted-fg);">즉시 에러 반환</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:16px 20px;font-weight:600;">추천 상품</td>
+            <td style="padding:16px 20px;"><span class="phase-tag" style="background:color-mix(in srgb,var(--success) 15%,transparent);color:var(--success);">선택</span></td>
+            <td style="padding:16px 20px;">300ms</td>
+            <td style="padding:16px 20px;color:var(--muted-fg);">빈 목록 반환</td>
+          </tr>
+          <tr>
+            <td style="padding:16px 20px;font-weight:600;">쿠폰 조회</td>
+            <td style="padding:16px 20px;"><span class="phase-tag" style="background:color-mix(in srgb,var(--success) 15%,transparent);color:var(--success);">선택</span></td>
+            <td style="padding:16px 20px;">300ms</td>
+            <td style="padding:16px 20px;color:var(--muted-fg);">쿠폰 없음 표시</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</section>

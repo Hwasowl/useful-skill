@@ -1,0 +1,53 @@
+<!-- COMPONENT: service-grid -->
+<!-- SLOTS: services(N) with name, value, subtitle, color -->
+<!-- REQUIRES: animations.js (data-stagger, .svc) -->
+<!-- FIXED: data-stagger, .svc.card 구조, border-top 색상 -->
+<!-- VARIANTS:
+  - columns: grid 열 수 (3~6, auto-fit minmax(180px, 1fr) 가능)
+  - card-style: border-top 색상 개별 지정
+  - value-size: 수치 폰트 크기 (20px~28px)
+  - subtitle: 부제 표시 여부
+-->
+
+<section id="services" class="section" data-label="서비스">
+  <div class="wrap">
+
+    <h2 class="section-title" style="text-align:center;" data-a>호출 대상 서비스</h2>
+    <p class="section-subtitle" style="text-align:center;" data-a data-d="1">병렬화 대상이 된 5개 외부 서비스와 평균 응답시간</p>
+
+    <div data-stagger style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px;">
+
+      <div class="svc card" style="border-top:3px solid var(--danger);text-align:center;">
+        <div style="font-size:14px;font-weight:700;margin-bottom:8px;">재고 확인</div>
+        <div style="font-size:28px;font-weight:800;color:var(--danger);">800ms</div>
+        <div style="font-size:12px;color:var(--muted-fg);margin-top:8px;">Inventory API</div>
+      </div>
+
+      <div class="svc card" style="border-top:3px solid var(--accent);text-align:center;">
+        <div style="font-size:14px;font-weight:700;margin-bottom:8px;">결제 검증</div>
+        <div style="font-size:28px;font-weight:800;color:var(--accent);">1,200ms</div>
+        <div style="font-size:12px;color:var(--muted-fg);margin-top:8px;">Payment API</div>
+      </div>
+
+      <div class="svc card" style="border-top:3px solid var(--warning);text-align:center;">
+        <div style="font-size:14px;font-weight:700;margin-bottom:8px;">배송비 계산</div>
+        <div style="font-size:28px;font-weight:800;color:var(--warning);">500ms</div>
+        <div style="font-size:12px;color:var(--muted-fg);margin-top:8px;">Shipping API</div>
+      </div>
+
+      <div class="svc card" style="border-top:3px solid var(--info);text-align:center;">
+        <div style="font-size:14px;font-weight:700;margin-bottom:8px;">추천 상품</div>
+        <div style="font-size:28px;font-weight:800;color:var(--info);">700ms</div>
+        <div style="font-size:12px;color:var(--muted-fg);margin-top:8px;">Recommendation API</div>
+      </div>
+
+      <div class="svc card" style="border-top:3px solid var(--cyan);text-align:center;">
+        <div style="font-size:14px;font-weight:700;margin-bottom:8px;">쿠폰 조회</div>
+        <div style="font-size:28px;font-weight:800;color:var(--cyan);">300ms</div>
+        <div style="font-size:12px;color:var(--muted-fg);margin-top:8px;">Coupon API</div>
+      </div>
+
+    </div>
+
+  </div>
+</section>

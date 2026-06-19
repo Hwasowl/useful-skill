@@ -1,0 +1,23 @@
+<!-- COMPONENT: cta-slide -->
+<!-- SLOTS: title, subtitle, links[] -->
+<!-- REQUIRES: keynote/theme.css -->
+<!-- FIXED: 중앙 정렬, .kn-t 타이틀 -->
+<!-- VARIANTS:
+  - buttons: 버튼 개수 (1~3)
+  - button-style: primary/secondary 조합
+  - extra-text: 추가 안내 텍스트 (0~2줄)
+  - bg-color: --s-bg (기본 흰색 or accent)
+-->
+
+<section id="cta" data-label="마무리" class="section kn">
+  <div class="wrap" style="text-align:center;">
+    <h2 class="kn-t" data-ks>함께 만들어갑시다</h2>
+    <p class="kn-b" style="margin-top:clamp(1rem,2vh,1.5rem);" data-ks data-d="1">
+      질문이나 피드백은 언제든 환영합니다
+    </p>
+    <div style="display:flex;justify-content:center;gap:1rem;margin-top:clamp(1.5rem,4vh,3rem);" data-ks data-d="2">
+      <a href="#" class="kn-btn kn-btn-primary">연락하기</a>
+      <a href="#" class="kn-btn kn-btn-secondary">자료 보기</a>
+    </div>
+  </div>
+</section>

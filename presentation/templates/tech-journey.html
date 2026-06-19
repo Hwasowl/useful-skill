@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>코틀린 코루틴 기반 병렬 요청으로 API 응답시간 75% 단축</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'system-ui', 'sans-serif'],
+            mono: ['SF Mono', 'SFMono-Regular', 'ui-monospace', 'Menlo', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #0e0e14;
+      --fg: #e8e8f0;
+      --card: #14141e;
+      --muted: #1a1a24;
+      --muted-fg: #9090a0;
+      --border: #2a2a38;
+      --cyan: #89ddff;
+      --success: #c3e88d;
+      --danger: #ff5370;
+      --warning: #f78c6c;
+      --info: #82aaff;
+      --code-bg: #1a1a24;
+      --sk: #c792ea; /* syntax keyword */
+      --ss: #c3e88d; /* syntax string */
+      --sn: #82aaff; /* syntax name/func */
+      --so: #89ddff; /* syntax operator */
+      --sc: #6b6b80; /* syntax comment */
+      --st: #89ddff; /* syntax type */
+      --snum: #f78c6c; /* syntax number */
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg); color: var(--fg); overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      font-feature-settings: "rlig" 1, "calt" 1;
+      word-break: keep-all; overflow-wrap: break-word;
+    }
+
+    /* ---- 스크롤바 ---- */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3a3a4a; }
+
+    /* ---- 프로그레스 바 ---- */
+    #progress {
+      position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 1000;
+      background: linear-gradient(90deg, var(--cyan), var(--info));
+      transform-origin: left; transform: scaleX(0);
+    }
+
+    /* ---- 우측 내비 ---- */
+    #nav { position: fixed; right: 20px; top: 50%; transform: translateY(-50%); z-index: 900; display: flex; flex-direction: column; gap: 10px; }
+    @media (max-width: 1280px) { #nav { display: none; } }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); cursor: pointer; transition: all .3s; position: relative; }
+    .dot.active { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); transform: scale(1.4); }
+    .dot .label {
+      position: absolute; right: 18px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+      font-size: 11px; color: var(--muted-fg); background: var(--card); border: 1px solid var(--border);
+      padding: 3px 8px; border-radius: 4px; opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .dot:hover .label { opacity: 1; }
+
+    /* ---- 공통 레이아웃 ---- */
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
+    @media (max-width: 640px) { .wrap { padding: 0 20px; } }
+
+    /* ---- 스크롤 애니메이션 ---- */
+    [data-a] { opacity: 0; transform: translateY(24px); transition: opacity .6s ease-out, transform .6s ease-out; }
+    [data-a].v { opacity: 1; transform: translateY(0); }
+    [data-a][data-d="1"] { transition-delay: .1s; }
+    [data-a][data-d="2"] { transition-delay: .2s; }
+    [data-a][data-d="3"] { transition-delay: .3s; }
+    [data-a][data-d="4"] { transition-delay: .4s; }
+    [data-a][data-d="5"] { transition-delay: .5s; }
+
+    /* ---- 타이핑 커서 ---- */
+    .cursor { display: inline-block; width: 3px; height: 1em; background: var(--cyan); margin-left: 2px; vertical-align: text-bottom; animation: blink .7s step-end infinite; }
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+    /* ---- 카드 ---- */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px; }
+
+    /* ---- 코드 블록 ---- */
+    .codeblock {
+      background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+    }
+    .codeblock-title {
+      padding: 10px 16px; font-size: 12px; font-weight: 600;
+      border-bottom: 1px solid var(--border);
+    }
+    .codeblock pre {
+      margin: 0; padding: 20px; overflow-x: auto;
+      font-family: 'SF Mono', SFMono-Regular, ui-monospace, Menlo, monospace;
+      font-size: 13px; line-height: 1.8; color: #d0d0dc; white-space: pre;
+    }
+
+    /* ---- Collapsible ---- */
+    .coll-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+    .coll-body.open { grid-template-rows: 1fr; }
+    .coll-body > div { overflow: hidden; }
+    .coll-head { cursor: pointer; user-select: none; }
+    .coll-head .chev { display: inline-block; transition: transform .3s; font-size: 10px; margin-right: 8px; }
+    .coll-head.open .chev { transform: rotate(90deg); }
+
+    /* ---- 플립 카드 ---- */
+    .flip { perspective: 1000px; cursor: pointer; }
+    .flip-inner { position: relative; width: 100%; min-height: 240px; transition: transform .6s; transform-style: preserve-3d; }
+    .flip.on .flip-inner { transform: rotateX(180deg); }
+    .flip-f, .flip-b {
+      position: absolute; inset: 0; backface-visibility: hidden; border-radius: 12px; padding: 28px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .flip-f { background: var(--card); border: 1px solid var(--border); }
+    .flip-b { background: var(--muted); border: 1px solid var(--border); transform: rotateX(180deg); }
+
+    /* ---- 차트 바 ---- */
+    .bar { transition: width 1s ease-out; }
+
+    /* ---- 서비스 격자 ---- */
+    .svc { opacity: 0; transform: scale(.85); transition: opacity .4s ease-out, transform .4s ease-out; }
+    .svc.v { opacity: 1; transform: scale(1); }
+
+    /* ---- 스크롤 화살표 ---- */
+    @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+    .bob { animation: bob 2s ease-in-out infinite; }
+
+    /* ---- Phase 태그 ---- */
+    .phase-tag { display: inline-block; padding: 3px 10px; border-radius: 100px; font-size: 11px; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+<!-- 프로그레스 바 -->
+<div id="progress"></div>
+
+<!-- 우측 내비 -->
+<nav id="nav"></nav>
+
+<!-- ========== 1. HERO ========== -->
+<section id="hero" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 32px;position:relative;">
+  <div style="max-width:900px;text-align:center;">
+    <p style="font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--muted-fg);margin-bottom:24px;">기술 개선 사례</p>
+    <h1 style="font-size:clamp(2rem,4.5vw,3.2rem);font-weight:800;line-height:1.3;margin-bottom:20px;min-height:1.3em;white-space:nowrap;">
+      <span id="typer"></span><span class="cursor" id="typer-cursor"></span>
+    </h1>
+    <p style="font-size:18px;color:var(--muted-fg);max-width:640px;margin:0 auto 56px;line-height:1.7;">
+      코틀린 코루틴의 <code style="color:var(--cyan);background:var(--muted);padding:3px 8px;border-radius:6px;font-size:15px;">async/await</code>로
+      5개 외부 서비스 호출을 병렬화한 여정
+    </p>
+
+    <!-- 메트릭 -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:720px;margin:0 auto;">
+      <div style="padding:24px 0;" data-a>
+        <div style="font-size:clamp(2.5rem,4vw,3.5rem);font-weight:800;color:var(--success);letter-spacing:-2px;">
+          <span data-cu data-to="75" data-su="%">0%</span>
+        </div>
+        <div style="font-size:14px;color:var(--muted-fg);margin-top:8px;">응답시간 단축</div>
+      </div>
+      <div style="padding:24px 0;" data-a data-d="1">
+        <div style="font-weight:800;color:var(--cyan);letter-spacing:-2px;white-space:nowrap;">
+          <span style="font-size:clamp(2rem,3.5vw,3rem);" data-cu data-to="3.5" data-su="s" data-dec="1">0s</span>
+          <span style="color:var(--muted-fg);font-size:16px;margin:0 4px;">→</span>
+          <span style="font-size:clamp(2rem,3.5vw,3rem);" data-cu data-to="0.9" data-su="s" data-dec="1">0s</span>
+        </div>
+        <div style="font-size:14px;color:var(--muted-fg);margin-top:8px;">P99 레이턴시</div>
+      </div>
+      <div style="padding:24px 0;" data-a data-d="2">
+        <div style="font-size:clamp(2.5rem,4vw,3.5rem);font-weight:800;color:var(--info);letter-spacing:-2px;">
+          <span data-cu data-to="2.3" data-su="x" data-dec="1">0x</span>
+        </div>
+        <div style="font-size:14px;color:var(--muted-fg);margin-top:8px;">처리량 증가</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bob" style="position:absolute;bottom:40px;color:var(--muted-fg);font-size:13px;letter-spacing:2px;text-transform:uppercase;">
+    scroll ↓
+  </div>
+</section>
+
+<!-- ========== 2. ARCHITECTURE ========== -->
+<section id="architecture" style="padding:120px 0;">
+  <div class="wrap">
+    <h2 style="font-size:clamp(1.8rem,3.5vw,2.5rem);font-weight:800;margin-bottom:12px;" data-a>주문 처리 시스템 구조</h2>
+    <p style="font-size:17px;color:var(--muted-fg);margin-bottom:48px;" data-a data-d="1">주문 생성 API는 5개 외부 서비스를 호출하여 결과를 조합합니다</p>
+
+    <div class="card" style="padding:40px;" data-a data-d="2">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:20px;">
+        <!-- Client -->
+        <div style="padding:10px 24px;border-radius:8px;border:1px solid var(--cyan);color:var(--cyan);font-family:monospace;font-size:14px;">
+          Client → POST /api/orders
+        </div>
+        <div style="width:2px;height:20px;background:var(--border);"></div>
+        <!-- OrderService -->
+        <div style="padding:14px 32px;border-radius:10px;background:var(--info);color:var(--bg);font-weight:700;font-size:16px;">
+          OrderService.createOrder()
+        </div>
+        <div style="width:2px;height:20px;background:var(--border);"></div>
+        <!-- 5 services -->
+        <div id="svc-grid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;width:100%;">
+          <div class="svc card" style="text-align:center;padding:20px 12px;border-top:3px solid var(--danger);">
+            <div style="font-size:11px;font-weight:600;color:var(--danger);margin-bottom:6px;">재고확인</div>
+            <div style="font-size:24px;font-weight:800;color:var(--danger);">800<span style="font-size:13px;">ms</span></div>
+            <div style="font-size:11px;color:var(--muted-fg);margin-top:4px;">StockService</div>
+          </div>
+          <div class="svc card" style="text-align:center;padding:20px 12px;border-top:3px solid var(--warning);">
+            <div style="font-size:11px;font-weight:600;color:var(--warning);margin-bottom:6px;">결제검증</div>
+            <div style="font-size:24px;font-weight:800;color:var(--warning);">1200<span style="font-size:13px;">ms</span></div>
+            <div style="font-size:11px;color:var(--muted-fg);margin-top:4px;">PaymentService</div>
+          </div>
+          <div class="svc card" style="text-align:center;padding:20px 12px;border-top:3px solid var(--info);">
+            <div style="font-size:11px;font-weight:600;color:var(--info);margin-bottom:6px;">배송비계산</div>
+            <div style="font-size:24px;font-weight:800;color:var(--info);">600<span style="font-size:13px;">ms</span></div>
+            <div style="font-size:11px;color:var(--muted-fg);margin-top:4px;">ShippingService</div>
+          </div>
+          <div class="svc card" style="text-align:center;padding:20px 12px;border-top:3px solid var(--cyan);">
+            <div style="font-size:11px;font-weight:600;color:var(--cyan);margin-bottom:6px;">쿠폰적용</div>
+            <div style="font-size:24px;font-weight:800;color:var(--cyan);">400<span style="font-size:13px;">ms</span></div>
+            <div style="font-size:11px;color:var(--muted-fg);margin-top:4px;">CouponService</div>
+          </div>
+          <div class="svc card" style="text-align:center;padding:20px 12px;border-top:3px solid var(--success);">
+            <div style="font-size:11px;font-weight:600;color:var(--success);margin-bottom:6px;">포인트차감</div>
+            <div style="font-size:24px;font-weight:800;color:var(--success);">500<span style="font-size:13px;">ms</span></div>
+            <div style="font-size:11px;color:var(--muted-fg);margin-top:4px;">PointService</div>
+          </div>
+        </div>
+        <div style="width:2px;height:20px;background:var(--border);"></div>
+        <!-- 합계 비교 -->
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center;">
+          <div style="padding:10px 20px;border-radius:8px;background:var(--danger);color:var(--bg);font-weight:700;font-size:14px;font-family:monospace;">
+            순차: 3,500ms
+          </div>
+          <span style="color:var(--muted-fg);font-size:20px;">→</span>
+          <div style="padding:10px 20px;border-radius:8px;background:var(--success);color:var(--bg);font-weight:700;font-size:14px;font-family:monospace;">
+            병렬: ~1,200ms
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 3. WHY NOW ========== -->
+<section id="why-now" style="padding:120px 0;">
+  <div class="wrap">
+    <h2 style="font-size:clamp(1.8rem,3.5vw,2.5rem);font-weight:800;margin-bottom:12px;" data-a>왜 지금인가</h2>
+    <p style="font-size:17px;color:var(--muted-fg);margin-bottom:48px;" data-a data-d="1">트래픽 증가로 P99 레이턴시가 임계점을 돌파했습니다</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+      <!-- 배경 -->
+      <div class="card" data-a data-d="2">
+        <h3 style="font-size:18px;font-weight:700;color:var(--cyan);margin-bottom:20px;">배경</h3>
+        <div style="display:flex;flex-direction:column;gap:14px;font-size:14px;color:var(--muted-fg);line-height:1.7;">
+          <div style="display:flex;align-items:flex-start;gap:10px;">
+            <span style="color:var(--danger);margin-top:2px;">●</span>
+            <span>일일 주문량 3개월간 <strong style="color:var(--fg);">4배 증가</strong> (5만 → 20만)</span>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:10px;">
+            <span style="color:var(--warning);margin-top:2px;">●</span>
+            <span>피크 시간대 동시 요청 <strong style="color:var(--fg);">800 TPS</strong> 도달</span>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:10px;">
+            <span style="color:var(--info);margin-top:2px;">●</span>
+            <span>스레드풀 고갈로 <strong style="color:var(--fg);">커넥션 타임아웃</strong> 빈발</span>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:10px;">
+            <span style="color:var(--success);margin-top:2px;">●</span>
+            <span>CS팀 에스컬레이션: "결제 후 주문 지연" <strong style="color:var(--fg);">주 50건+</strong></span>
+          </div>
+        </div>
+      </div>
+      <!-- 차트 -->
+      <div class="card" data-a data-d="3">
+        <h3 style="font-size:18px;font-weight:700;color:var(--danger);margin-bottom:24px;">P99 레이턴시 추이</h3>
+        <div id="chart" style="display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="font-size:12px;font-family:monospace;color:var(--muted-fg);width:36px;text-align:right;">1월</span>
+            <div style="flex:1;height:24px;border-radius:12px;background:var(--muted);overflow:hidden;">
+              <div class="bar" style="width:0%;height:100%;border-radius:12px;background:var(--success);" data-w="35%"></div>
+            </div>
+            <span style="font-size:12px;font-family:monospace;color:var(--success);width:36px;">3.5s</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="font-size:12px;font-family:monospace;color:var(--muted-fg);width:36px;text-align:right;">2월</span>
+            <div style="flex:1;height:24px;border-radius:12px;background:var(--muted);overflow:hidden;">
+              <div class="bar" style="width:0%;height:100%;border-radius:12px;background:var(--warning);" data-w="50%"></div>
+            </div>
+            <span style="font-size:12px;font-family:monospace;color:var(--warning);width:36px;">5.0s</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="font-size:12px;font-family:monospace;color:var(--muted-fg);width:36px;text-align:right;">3월</span>
+            <div style="flex:1;height:24px;border-radius:12px;background:var(--muted);overflow:hidden;">
+              <div class="bar" style="width:0%;height:100%;border-radius:12px;background:var(--danger);" data-w="70%"></div>
+            </div>
+            <span style="font-size:12px;font-family:monospace;color:var(--danger);width:36px;">7.0s</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="font-size:12px;font-family:monospace;color:var(--muted-fg);width:36px;text-align:right;">4월</span>
+            <div style="flex:1;height:24px;border-radius:12px;background:var(--muted);overflow:hidden;">
+              <div class="bar" style="width:0%;height:100%;border-radius:12px;background:var(--danger);" data-w="80%"></div>
+            </div>
+            <span style="font-size:12px;font-family:monospace;color:var(--danger);width:36px;">8.0s</span>
+          </div>
+          <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:4px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span style="font-size:12px;font-family:monospace;color:var(--success);width:36px;text-align:right;">개선</span>
+              <div style="flex:1;height:24px;border-radius:12px;background:var(--muted);overflow:hidden;">
+                <div class="bar" style="width:0%;height:100%;border-radius:12px;background:var(--success);" data-w="9%"></div>
+              </div>
+              <span style="font-size:12px;font-family:monospace;color:var(--success);width:36px;">0.9s</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 4. TIMELINE ========== -->
+<section id="timeline" style="padding:120px 0;">
+  <div class="wrap">
+    <h2 style="font-size:clamp(1.8rem,3.5vw,2.5rem);font-weight:800;margin-bottom:12px;" data-a>개선 타임라인</h2>
+    <p style="font-size:17px;color:var(--muted-fg);margin-bottom:56px;" data-a data-d="1">4개 Phase에 걸친 점진적 개선</p>
+
+    <div style="display:flex;flex-direction:column;gap:20px;max-width:640px;margin:0 auto;">
+      <div class="card" style="border-left:3px solid var(--muted-fg);padding:20px 24px;" data-a data-d="1">
+        <span class="phase-tag" style="background:rgba(144,144,160,.15);color:var(--muted-fg);">PHASE 0</span>
+        <h3 style="font-size:16px;font-weight:700;margin:10px 0 6px;">현황 분석</h3>
+        <p style="font-size:14px;color:var(--muted-fg);line-height:1.6;">순차 호출 구조 파악, 각 서비스 응답시간 측정, 의존 관계 분석</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--info);padding:20px 24px;" data-a data-d="2">
+        <span class="phase-tag" style="background:rgba(130,170,255,.15);color:var(--info);">PHASE 1</span>
+        <h3 style="font-size:16px;font-weight:700;margin:10px 0 6px;">async/await 도입</h3>
+        <p style="font-size:14px;color:var(--muted-fg);line-height:1.6;">독립적인 5개 호출을 coroutine async로 병렬화. 3.5초 → 1.2초</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--warning);padding:20px 24px;" data-a data-d="3">
+        <span class="phase-tag" style="background:rgba(247,140,108,.15);color:var(--warning);">PHASE 2</span>
+        <h3 style="font-size:16px;font-weight:700;margin:10px 0 6px;">Structured Concurrency</h3>
+        <p style="font-size:14px;color:var(--muted-fg);line-height:1.6;">SupervisorJob으로 부분 실패 격리. 선택 서비스(쿠폰/배송비) 폴백 처리</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--success);padding:20px 24px;" data-a data-d="4">
+        <span class="phase-tag" style="background:rgba(195,232,141,.15);color:var(--success);">PHASE 3</span>
+        <h3 style="font-size:16px;font-weight:700;margin:10px 0 6px;">타임아웃 + 서킷브레이커</h3>
+        <p style="font-size:14px;color:var(--muted-fg);line-height:1.6;">withTimeout으로 개별 서비스 SLA 강제. 필수/선택 서비스 분리 전략</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 5. PHASE 0~1 ========== -->
+<section id="phase01" style="padding:120px 0;">
+  <div class="wrap">
+    <h2 style="font-size:clamp(1.8rem,3.5vw,2.5rem);font-weight:800;margin-bottom:12px;" data-a>Phase 0~1: 분석과 병렬화</h2>
+    <p style="font-size:17px;color:var(--muted-fg);margin-bottom:48px;" data-a data-d="1">순차 호출의 문제를 파악하고 코루틴 async/await로 전환</p>
+
+    <!-- 배경지식 -->
+    <div class="card" style="margin-bottom:32px;" data-a data-d="2">
+      <div class="coll-head" style="display:flex;align-items:center;padding:4px 0;" onclick="this.classList.toggle('open');this.nextElementSibling.classList.toggle('open')">
+        <span class="chev" style="color:var(--cyan);">▶</span>
+        <span style="font-weight:700;color:var(--cyan);">배경지식: Kotlin Coroutine이란?</span>
+        <span style="font-size:11px;color:var(--muted-fg);margin-left:auto;">클릭하여 펼치기</span>
+      </div>
+      <div class="coll-body" style="margin-top:16px;">
+        <div>
+          <div style="font-size:14px;color:var(--muted-fg);line-height:1.8;display:flex;flex-direction:column;gap:12px;">
+            <p><strong style="color:var(--fg);">코루틴(Coroutine)</strong>은 경량 스레드와 유사한 비동기 프로그래밍 모델입니다. OS 스레드를 직접 생성하는 대신, 코루틴 런타임이 소수의 스레드 위에서 수천 개의 코루틴을 스케줄링합니다.</p>
+            <p><code style="color:var(--sk);background:var(--code-bg);padding:2px 8px;border-radius:4px;">suspend</code> 함수는 실행을 일시 중단할 수 있는 함수입니다. I/O 대기 중 스레드를 블로킹하지 않고 다른 코루틴에 양보합니다.</p>
+            <p><code style="color:var(--sk);background:var(--code-bg);padding:2px 8px;border-radius:4px;">async { }</code>는 새 코루틴을 시작하고 <code style="color:var(--sn);background:var(--code-bg);padding:2px 8px;border-radius:4px;">Deferred&lt;T&gt;</code>를 반환합니다. <code style="color:var(--sn);background:var(--code-bg);padding:2px 8px;border-radius:4px;">.await()</code>로 결과를 기다립니다.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Before / After 코드 나란히 -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;" data-a data-d="3">
+      <div class="codeblock" style="border-color:var(--danger);">
+        <div class="codeblock-title" style="color:var(--danger);">BEFORE — 순차 호출, 총 3,500ms</div>
+        <pre id="cb-before"></pre>
+      </div>
+      <div class="codeblock" style="border-color:var(--success);">
+        <div class="codeblock-title" style="color:var(--success);">AFTER — 병렬 호출, 최대 1,200ms</div>
+        <pre id="cb-after"></pre>
+      </div>
+    </div>
+
+    <!-- 비교 수치 -->
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:16px;margin-top:32px;align-items:center;" data-a data-d="4">
+      <div class="card" style="text-align:center;padding:20px;">
+        <div style="font-size:28px;font-weight:800;color:var(--danger);">3,500ms</div>
+        <div style="font-size:12px;color:var(--muted-fg);margin-top:6px;">순차 (800+1200+600+400+500)</div>
+      </div>
+      <span style="font-size:28px;color:var(--cyan);">→</span>
+      <div class="card" style="text-align:center;padding:20px;">
+        <div style="font-size:28px;font-weight:800;color:var(--success);">~1,200ms</div>
+        <div style="font-size:12px;color:var(--muted-fg);margin-top:6px;">병렬 (max 중 최대값)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 6. PHASE 2 ========== -->
+<section id="phase2" style="padding:120px 0;">
+  <div class="wrap">
+    <h2 style="font-size:clamp(1.8rem,3.5vw,2.5rem);font-weight:800;margin-bottom:12px;" data-a>Phase 2: Structured Concurrency</h2>
+    <p style="font-size:17px;color:var(--muted-fg);margin-bottom:48px;" data-a data-d="1">SupervisorJob으로 부분 실패를 격리하고 선택 서비스에 폴백 적용</p>
+
+    <!-- 필수 vs 선택 -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:32px;" data-a data-d="2">
+      <div style="padding:20px;border-radius:10px;background:var(--muted);border-left:3px solid var(--danger);">
+        <div style="font-size:12px;font-weight:700;color:var(--danger);margin-bottom:8px;">필수 서비스</div>
+        <div style="font-size:15px;color:var(--fg);">재고확인, 결제검증, 포인트차감</div>
+        <div style="font-size:12px;color:var(--muted-fg);margin-top:6px;">실패 시 주문 불가 — 예외 전파</div>
+      </div>
+      <div style="padding:20px;border-radius:10px;background:var(--muted);border-left:3px solid var(--success);">
+        <div style="font-size:12px;font-weight:700;color:var(--success);margin-bottom:8px;">선택 서비스</div>
+        <div style="font-size:15px;color:var(--fg);">배송비계산, 쿠폰적용</div>
+        <div style="font-size:12px;color:var(--muted-fg);margin-top:6px;">실패해도 기본값으로 주문 진행 가능</div>
+      </div>
+    </div>
+
+    <!-- 코드 -->
+    <div class="codeblock" style="border-color:var(--warning);" data-a data-d="3">
+      <div class="codeblock-title" style="color:var(--warning);">PHASE 2 — supervisorScope + 부분 폴백</div>
+      <pre id="cb-phase2"></pre>
+    </div>
+
+    <!-- coroutineScope vs supervisorScope -->
+    <div class="card" style="margin-top:32px;" data-a data-d="4">
+      <div class="coll-head" style="display:flex;align-items:center;padding:4px 0;" onclick="this.classList.toggle('open');this.nextElementSibling.classList.toggle('open')">
+        <span class="chev" style="color:var(--warning);">▶</span>
+        <span style="font-weight:700;color:var(--warning);">coroutineScope vs supervisorScope</span>
+        <span style="font-size:11px;color:var(--muted-fg);margin-left:auto;">클릭하여 펼치기</span>
+      </div>
+      <div class="coll-body" style="margin-top:16px;">
+        <div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div style="padding:16px;border-radius:8px;background:var(--muted);">
+              <div style="font-weight:700;color:var(--danger);margin-bottom:8px;">coroutineScope</div>
+              <p style="font-size:13px;color:var(--muted-fg);line-height:1.7;">자식 코루틴 하나가 실패하면 <strong style="color:var(--fg);">모든 자식을 취소</strong>합니다. "all or nothing" 시맨틱.</p>
+            </div>
+            <div style="padding:16px;border-radius:8px;background:var(--muted);">
+              <div style="font-weight:700;color:var(--success);margin-bottom:8px;">supervisorScope</div>
+              <p style="font-size:13px;color:var(--muted-fg);line-height:1.7;">자식 코루틴의 실패가 <strong style="color:var(--fg);">다른 자식에 영향을 주지 않습니다</strong>. 개별 try-catch로 폴백 처리.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 7. PHASE 3 ========== -->
+<section id="phase3" style="padding:120px 0;">
+  <div class="wrap">
+    <h2 style="font-size:clamp(1.8rem,3.5vw,2.5rem);font-weight:800;margin-bottom:12px;" data-a>Phase 3: 타임아웃 + 서킷브레이커</h2>
+    <p style="font-size:17px;color:var(--muted-fg);margin-bottom:48px;" data-a data-d="1">각 서비스에 SLA 기반 타임아웃을 강제하여 전체 응답시간을 보장</p>
+
+    <!-- 테이블 -->
+    <div class="card" style="padding:0;overflow:hidden;margin-bottom:32px;" data-a data-d="2">
+      <table style="width:100%;border-collapse:collapse;font-size:14px;">
+        <thead>
+          <tr style="border-bottom:1px solid var(--border);">
+            <th style="text-align:left;padding:16px 20px;font-weight:700;color:var(--fg);">서비스</th>
+            <th style="text-align:left;padding:16px 20px;font-weight:700;color:var(--fg);">분류</th>
+            <th style="text-align:left;padding:16px 20px;font-weight:700;color:var(--fg);">타임아웃</th>
+            <th style="text-align:left;padding:16px 20px;font-weight:700;color:var(--fg);">실패 시</th>
+          </tr>
+        </thead>
+        <tbody style="color:var(--muted-fg);">
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:14px 20px;">재고확인</td>
+            <td style="padding:14px 20px;"><span class="phase-tag" style="background:rgba(255,83,112,.12);color:var(--danger);">필수</span></td>
+            <td style="padding:14px 20px;font-family:monospace;">2,000ms</td>
+            <td style="padding:14px 20px;">TimeoutCancellationException</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:14px 20px;">결제검증</td>
+            <td style="padding:14px 20px;"><span class="phase-tag" style="background:rgba(255,83,112,.12);color:var(--danger);">필수</span></td>
+            <td style="padding:14px 20px;font-family:monospace;">3,000ms</td>
+            <td style="padding:14px 20px;">TimeoutCancellationException</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:14px 20px;">배송비계산</td>
+            <td style="padding:14px 20px;"><span class="phase-tag" style="background:rgba(195,232,141,.12);color:var(--success);">선택</span></td>
+            <td style="padding:14px 20px;font-family:monospace;">1,500ms</td>
+            <td style="padding:14px 20px;">ShippingResult.DEFAULT</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:14px 20px;">쿠폰적용</td>
+            <td style="padding:14px 20px;"><span class="phase-tag" style="background:rgba(195,232,141,.12);color:var(--success);">선택</span></td>
+            <td style="padding:14px 20px;font-family:monospace;">1,000ms</td>
+            <td style="padding:14px 20px;">CouponResult.NONE</td>
+          </tr>
+          <tr>
+            <td style="padding:14px 20px;">포인트차감</td>
+            <td style="padding:14px 20px;"><span class="phase-tag" style="background:rgba(255,83,112,.12);color:var(--danger);">필수</span></td>
+            <td style="padding:14px 20px;font-family:monospace;">2,000ms</td>
+            <td style="padding:14px 20px;">TimeoutCancellationException</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 코드 -->
+    <div class="codeblock" style="border-color:var(--success);" data-a data-d="3">
+      <div class="codeblock-title" style="color:var(--success);">PHASE 3 — withTimeout + withTimeoutOrNull</div>
+      <pre id="cb-phase3"></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 8. RESULTS ========== -->
+<section id="results" style="padding:120px 0;">
+  <div class="wrap">
+    <h2 style="font-size:clamp(1.8rem,3.5vw,2.5rem);font-weight:800;margin-bottom:12px;" data-a>결과</h2>
+    <p style="font-size:17px;color:var(--muted-fg);margin-bottom:56px;" data-a data-d="1">배포 후 2주간 측정한 프로덕션 지표</p>
+
+    <!-- 핵심 메트릭 4개 -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:48px;">
+      <div style="text-align:center;padding:28px 0;" data-a data-d="1">
+        <div style="font-size:11px;color:var(--muted-fg);margin-bottom:10px;">P99 레이턴시</div>
+        <div style="font-size:36px;font-weight:800;color:var(--success);letter-spacing:-1px;">
+          <span data-cu data-to="75" data-su="%">0%</span>
+        </div>
+        <div style="font-size:13px;color:var(--muted-fg);margin-top:6px;">3.5s → 0.9s</div>
+      </div>
+      <div style="text-align:center;padding:28px 0;" data-a data-d="2">
+        <div style="font-size:11px;color:var(--muted-fg);margin-bottom:10px;">P50 레이턴시</div>
+        <div style="font-size:36px;font-weight:800;color:var(--cyan);letter-spacing:-1px;">
+          <span data-cu data-to="68" data-su="%">0%</span>
+        </div>
+        <div style="font-size:13px;color:var(--muted-fg);margin-top:6px;">1.8s → 0.6s</div>
+      </div>
+      <div style="text-align:center;padding:28px 0;" data-a data-d="3">
+        <div style="font-size:11px;color:var(--muted-fg);margin-bottom:10px;">처리량 (TPS)</div>
+        <div style="font-size:36px;font-weight:800;color:var(--info);letter-spacing:-1px;">
+          <span data-cu data-to="2.3" data-su="x" data-dec="1">0x</span>
+        </div>
+        <div style="font-size:13px;color:var(--muted-fg);margin-top:6px;">350 → 800 TPS</div>
+      </div>
+      <div style="text-align:center;padding:28px 0;" data-a data-d="4">
+        <div style="font-size:11px;color:var(--muted-fg);margin-bottom:10px;">에러율</div>
+        <div style="font-size:36px;font-weight:800;color:var(--warning);letter-spacing:-1px;">
+          <span data-cu data-to="0.3" data-su="%" data-dec="1">0%</span>
+        </div>
+        <div style="font-size:13px;color:var(--muted-fg);margin-top:6px;">1.2% → 0.3%</div>
+      </div>
+    </div>
+
+    <!-- 배포별 검증 -->
+    <div class="card" data-a data-d="5">
+      <h3 style="font-size:17px;font-weight:700;margin-bottom:24px;">배포별 검증 결과</h3>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:10px;background:var(--muted);font-size:14px;">
+          <span style="padding:4px 10px;border-radius:6px;font-family:monospace;font-size:12px;background:rgba(130,170,255,.12);color:var(--info);">v1.1</span>
+          <span style="color:var(--fg);">Phase 1 배포</span>
+          <span style="margin-left:auto;color:var(--muted-fg);">P99 3.5s → 1.4s</span>
+          <span style="padding:3px 10px;border-radius:6px;font-size:11px;background:rgba(195,232,141,.12);color:var(--success);">-60%</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:10px;background:var(--muted);font-size:14px;">
+          <span style="padding:4px 10px;border-radius:6px;font-family:monospace;font-size:12px;background:rgba(247,140,108,.12);color:var(--warning);">v1.2</span>
+          <span style="color:var(--fg);">Phase 2 배포</span>
+          <span style="margin-left:auto;color:var(--muted-fg);">에러율 1.2% → 0.5%</span>
+          <span style="padding:3px 10px;border-radius:6px;font-size:11px;background:rgba(195,232,141,.12);color:var(--success);">-58%</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:10px;background:var(--muted);font-size:14px;">
+          <span style="padding:4px 10px;border-radius:6px;font-family:monospace;font-size:12px;background:rgba(195,232,141,.12);color:var(--success);">v1.3</span>
+          <span style="color:var(--fg);">Phase 3 배포 (최종)</span>
+          <span style="margin-left:auto;color:var(--muted-fg);">P99 0.9s, 에러율 0.3%</span>
+          <span style="padding:3px 10px;border-radius:6px;font-size:11px;background:rgba(195,232,141,.12);color:var(--success);">목표 달성</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 9. LESSONS ========== -->
+<section id="lessons" style="padding:120px 0;">
+  <div class="wrap">
+    <h2 style="font-size:clamp(1.8rem,3.5vw,2.5rem);font-weight:800;margin-bottom:12px;" data-a>교훈</h2>
+    <p style="font-size:17px;color:var(--muted-fg);margin-bottom:56px;" data-a data-d="1">이번 개선에서 얻은 핵심 인사이트</p>
+
+    <div id="lessons-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;">
+      <div class="flip" data-a data-d="1" onclick="this.classList.toggle('on')">
+        <div class="flip-inner">
+          <div class="flip-f"><div style="font-size:40px;font-weight:800;color:var(--cyan);margin-bottom:16px;">01</div><h3 style="font-size:17px;font-weight:700;">독립 호출을 찾아라</h3><p style="font-size:11px;color:var(--muted-fg);margin-top:8px;">클릭하여 상세 보기</p></div>
+          <div class="flip-b"><p style="font-size:13px;color:var(--muted-fg);line-height:1.8;">순차 호출 중 서로 <strong style="color:var(--fg);">의존성이 없는 호출</strong>을 식별하는 것이 첫 단계입니다. 의존 그래프를 그려보면 병렬화 가능한 호출이 바로 보입니다.</p></div>
+        </div>
+      </div>
+      <div class="flip" data-a data-d="2" onclick="this.classList.toggle('on')">
+        <div class="flip-inner">
+          <div class="flip-f"><div style="font-size:40px;font-weight:800;color:var(--info);margin-bottom:16px;">02</div><h3 style="font-size:17px;font-weight:700;">필수와 선택을 분리하라</h3><p style="font-size:11px;color:var(--muted-fg);margin-top:8px;">클릭하여 상세 보기</p></div>
+          <div class="flip-b"><p style="font-size:13px;color:var(--muted-fg);line-height:1.8;">모든 외부 호출이 같은 중요도는 아닙니다. <strong style="color:var(--fg);">필수/선택을 분류</strong>하면 부분 실패 시 사용자 경험을 보존할 수 있습니다.</p></div>
+        </div>
+      </div>
+      <div class="flip" data-a data-d="3" onclick="this.classList.toggle('on')">
+        <div class="flip-inner">
+          <div class="flip-f"><div style="font-size:40px;font-weight:800;color:var(--warning);margin-bottom:16px;">03</div><h3 style="font-size:17px;font-weight:700;">타임아웃은 SLA다</h3><p style="font-size:11px;color:var(--muted-fg);margin-top:8px;">클릭하여 상세 보기</p></div>
+          <div class="flip-b"><p style="font-size:13px;color:var(--muted-fg);line-height:1.8;">타임아웃 없는 외부 호출은 <strong style="color:var(--fg);">무한 대기의 위험</strong>이 있습니다. 각 서비스의 SLA에 기반한 타임아웃 설정이 필수입니다.</p></div>
+        </div>
+      </div>
+      <div class="flip" data-a data-d="4" onclick="this.classList.toggle('on')">
+        <div class="flip-inner">
+          <div class="flip-f"><div style="font-size:40px;font-weight:800;color:var(--success);margin-bottom:16px;">04</div><h3 style="font-size:17px;font-weight:700;">점진적으로 개선하라</h3><p style="font-size:11px;color:var(--muted-fg);margin-top:8px;">클릭하여 상세 보기</p></div>
+          <div class="flip-b"><p style="font-size:13px;color:var(--muted-fg);line-height:1.8;">한 번에 모든 것을 바꾸지 마세요. <strong style="color:var(--fg);">Phase별로 배포하고 지표를 확인</strong>하면 각 변경의 효과를 정확히 측정할 수 있습니다.</p></div>
+        </div>
+      </div>
+      <div class="flip" data-a data-d="5" onclick="this.classList.toggle('on')">
+        <div class="flip-inner">
+          <div class="flip-f"><div style="font-size:40px;font-weight:800;color:var(--danger);margin-bottom:16px;">05</div><h3 style="font-size:17px;font-weight:700;">관측 가능성이 먼저다</h3><p style="font-size:11px;color:var(--muted-fg);margin-top:8px;">클릭하여 상세 보기</p></div>
+          <div class="flip-b"><p style="font-size:13px;color:var(--muted-fg);line-height:1.8;">병렬화 전에 <strong style="color:var(--fg);">각 호출의 응답시간을 측정할 수 있어야</strong> 합니다. 메트릭과 트레이싱 없이는 개선 효과를 증명할 수 없습니다.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<section id="footer" style="padding:100px 0;text-align:center;">
+  <div class="wrap" data-a>
+    <h2 style="font-size:clamp(1.5rem,3vw,2rem);font-weight:800;margin-bottom:16px;">감사합니다</h2>
+    <p style="font-size:16px;color:var(--muted-fg);margin-bottom:28px;">질문이 있으시면 편하게 남겨주세요</p>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
+      <span style="padding:6px 14px;border-radius:100px;font-size:12px;font-family:monospace;color:var(--muted-fg);background:var(--muted);border:1px solid var(--border);">Kotlin Coroutine</span>
+      <span style="padding:6px 14px;border-radius:100px;font-size:12px;font-family:monospace;color:var(--muted-fg);background:var(--muted);border:1px solid var(--border);">async/await</span>
+      <span style="padding:6px 14px;border-radius:100px;font-size:12px;font-family:monospace;color:var(--muted-fg);background:var(--muted);border:1px solid var(--border);">SupervisorJob</span>
+      <span style="padding:6px 14px;border-radius:100px;font-size:12px;font-family:monospace;color:var(--muted-fg);background:var(--muted);border:1px solid var(--border);">withTimeout</span>
+      <span style="padding:6px 14px;border-radius:100px;font-size:12px;font-family:monospace;color:var(--muted-fg);background:var(--muted);border:1px solid var(--border);">Circuit Breaker</span>
+    </div>
+  </div>
+</section>
+
+<script>
+// ================================================================
+// 코드 하이라이팅 — DOM API 방식
+// ================================================================
+const KW = new Set(['fun','val','var','return','suspend','try','catch','class','object','data','sealed','enum','when','if','else','for','while','do','in','is','as','by','companion','override','private','public','protected','internal','abstract','open','final','import','package','typealias','interface','throw','null','true','false','this','super','it','async','await','coroutineScope','supervisorScope','withTimeout','withTimeoutOrNull']);
+const TY = new Set(['String','Int','Long','Double','Float','Boolean','Unit','List','Map','Set','Deferred','OrderRequest','OrderResponse','ShippingResult','CouponResult','Exception','TimeoutCancellationException']);
+
+function renderCode(pre, code) {
+  pre.textContent = ''; // clear
+  const lines = code.split('\n');
+  lines.forEach((line, li) => {
+    if (li > 0) pre.appendChild(document.createTextNode('\n'));
+    const trimmed = line.trimStart();
+    // full comment line
+    if (trimmed.startsWith('//')) {
+      const indent = line.slice(0, line.length - trimmed.length);
+      if (indent) pre.appendChild(document.createTextNode(indent));
+      const s = document.createElement('span'); s.style.color = 'var(--sc)'; s.style.fontStyle = 'italic'; s.textContent = trimmed;
+      pre.appendChild(s);
+      return;
+    }
+    // split inline comment
+    let main = line, comment = '';
+    const ci = line.indexOf('//');
+    if (ci >= 0) { main = line.slice(0, ci); comment = line.slice(ci); }
+    // tokenize main
+    const tokens = main.match(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[a-zA-Z_@]\w*|\d+(?:\.\d+)?|[{}()\[\]<>.,;:=+\-*\/?!&|]+|\s+/g) || [];
+    for (let i = 0; i < tokens.length; i++) {
+      const t = tokens[i];
+      let color = null;
+      if (t.startsWith('"') || t.startsWith("'")) color = 'var(--ss)';
+      else if (t.startsWith('@')) color = 'var(--snum)';
+      else if (KW.has(t)) color = 'var(--sk)';
+      else if (TY.has(t)) color = 'var(--st)';
+      else if (/^\d/.test(t)) color = 'var(--snum)';
+      else if (/^[a-zA-Z_]\w*$/.test(t) && tokens[i+1] && tokens[i+1].startsWith('(')) color = 'var(--sn)';
+      else if (/^[{}()\[\]<>.,;:=+\-*\/?!&|]+$/.test(t)) color = 'var(--so)';
+      if (color) {
+        const s = document.createElement('span'); s.style.color = color; s.textContent = t;
+        if (color === 'var(--sk)') s.style.fontWeight = '500';
+        pre.appendChild(s);
+      } else {
+        pre.appendChild(document.createTextNode(t));
+      }
+    }
+    // comment part
+    if (comment) {
+      const s = document.createElement('span'); s.style.color = 'var(--sc)'; s.style.fontStyle = 'italic'; s.textContent = comment;
+      pre.appendChild(s);
+    }
+  });
+}
+
+// 코드 데이터
+const C1 = `// OrderService: 5개 서비스 순차 호출
+suspend fun createOrder(request: OrderRequest): OrderResponse {
+    val stock = stockService.check(request.itemId)        // 800ms
+    val payment = paymentService.verify(request.paymentId) // 1200ms
+    val shipping = shippingService.calculate(request.address) // 600ms
+    val coupon = couponService.apply(request.couponId)     // 400ms
+    val point = pointService.deduct(request.userId, request.points) // 500ms
+    // 총 3.5초 — 모두 독립적인데 순차 실행
+    return OrderResponse(stock, payment, shipping, coupon, point)
+}`;
+
+const C2 = `// OrderService: coroutine async로 병렬 호출
+suspend fun createOrder(request: OrderRequest): OrderResponse = coroutineScope {
+    val stock = async { stockService.check(request.itemId) }
+    val payment = async { paymentService.verify(request.paymentId) }
+    val shipping = async { shippingService.calculate(request.address) }
+    val coupon = async { couponService.apply(request.couponId) }
+    val point = async { pointService.deduct(request.userId, request.points) }
+    // 가장 느린 호출(1.2초)만큼만 대기
+    OrderResponse(stock.await(), payment.await(), shipping.await(), coupon.await(), point.await())
+}`;
+
+const C3 = `suspend fun createOrder(request: OrderRequest): OrderResponse = supervisorScope {
+    val stock = async { stockService.check(request.itemId) }
+    val payment = async { paymentService.verify(request.paymentId) }
+    val shipping = async {
+        try { shippingService.calculate(request.address) }
+        catch (e: Exception) { ShippingResult.DEFAULT }  // 폴백
+    }
+    val coupon = async {
+        try { couponService.apply(request.couponId) }
+        catch (e: Exception) { CouponResult.NONE }  // 쿠폰 실패해도 주문 진행
+    }
+    val point = async { pointService.deduct(request.userId, request.points) }
+    OrderResponse(stock.await(), payment.await(), shipping.await(), coupon.await(), point.await())
+}`;
+
+const C4 = `suspend fun createOrder(request: OrderRequest): OrderResponse = supervisorScope {
+    val stock = async {
+        withTimeout(2000) { stockService.check(request.itemId) }
+    }
+    val payment = async {
+        withTimeout(3000) { paymentService.verify(request.paymentId) }
+    }
+    val shipping = async {
+        withTimeoutOrNull(1500) {
+            shippingService.calculate(request.address)
+        } ?: ShippingResult.DEFAULT
+    }
+    // 필수 서비스는 타임아웃 시 예외, 선택 서비스는 폴백
+    OrderResponse(stock.await(), payment.await(), shipping.await(), ...)
+}`;
+
+renderCode(document.getElementById('cb-before'), C1);
+renderCode(document.getElementById('cb-after'), C2);
+renderCode(document.getElementById('cb-phase2'), C3);
+renderCode(document.getElementById('cb-phase3'), C4);
+
+// ================================================================
+// 내비게이션
+// ================================================================
+const secs = [
+  ['hero','Overview'],['architecture','아키텍처'],['why-now','Why Now'],['timeline','타임라인'],
+  ['phase01','Phase 0~1'],['phase2','Phase 2'],['phase3','Phase 3'],['results','결과'],['lessons','교훈']
+];
+const nav = document.getElementById('nav');
+secs.forEach(([id, label]) => {
+  const d = document.createElement('div'); d.className = 'dot'; d.dataset.t = id;
+  const l = document.createElement('span'); l.className = 'label'; l.textContent = label;
+  d.appendChild(l); nav.appendChild(d);
+  d.addEventListener('click', () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }));
+});
+const dots = nav.querySelectorAll('.dot');
+
+// ================================================================
+// 스크롤 프로그레스
+// ================================================================
+const prog = document.getElementById('progress');
+window.addEventListener('scroll', () => {
+  const p = window.scrollY / (document.documentElement.scrollHeight - innerHeight);
+  prog.style.transform = `scaleX(${Math.min(p, 1)})`;
+}, { passive: true });
+
+// ================================================================
+// IntersectionObservers
+// ================================================================
+// 1) 섹션 활성화
+const secObs = new IntersectionObserver(es => {
+  es.forEach(e => { if (e.isIntersecting) { dots.forEach(d => d.classList.remove('active')); const a = nav.querySelector(`[data-t="${e.target.id}"]`); if (a) a.classList.add('active'); }});
+}, { threshold: .2 });
+document.querySelectorAll('section[id]').forEach(s => secObs.observe(s));
+
+// 2) fade-in
+const fadeObs = new IntersectionObserver(es => {
+  es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('v'); fadeObs.unobserve(e.target); }});
+}, { threshold: .08 });
+document.querySelectorAll('[data-a]').forEach(el => fadeObs.observe(el));
+
+// 3) 서비스 격자
+const gObs = new IntersectionObserver(es => {
+  es.forEach(e => { if (e.isIntersecting) { e.target.querySelectorAll('.svc').forEach((s, i) => setTimeout(() => s.classList.add('v'), i * 100)); gObs.unobserve(e.target); }});
+}, { threshold: .2 });
+const sg = document.getElementById('svc-grid'); if (sg) gObs.observe(sg);
+
+// 4) 카운트업
+function ease(t) { return 1 - Math.pow(1 - t, 3); }
+function countUp(el) {
+  const to = parseFloat(el.dataset.to), su = el.dataset.su || '', dec = parseInt(el.dataset.dec) || 0, dur = 1500, t0 = performance.now();
+  (function f(now) { const p = Math.min((now - t0) / dur, 1); el.textContent = (ease(p) * to).toFixed(dec) + su; if (p < 1) requestAnimationFrame(f); })(t0);
+}
+const cuObs = new IntersectionObserver(es => {
+  es.forEach(e => { if (e.isIntersecting) { countUp(e.target); cuObs.unobserve(e.target); }});
+}, { threshold: .5 });
+document.querySelectorAll('[data-cu]').forEach(el => cuObs.observe(el));
+
+// 5) 차트 바
+const bObs = new IntersectionObserver(es => {
+  es.forEach(e => { if (e.isIntersecting) { e.target.querySelectorAll('.bar').forEach((b, i) => setTimeout(() => { b.style.width = b.dataset.w; }, i * 120)); bObs.unobserve(e.target); }});
+}, { threshold: .3 });
+const ch = document.getElementById('chart'); if (ch) bObs.observe(ch);
+
+// ================================================================
+// 타이핑
+// ================================================================
+const txt = '코루틴으로 API 응답시간을 75% 줄였습니다';
+const typer = document.getElementById('typer');
+let ti = 0;
+(function type() { if (ti < txt.length) { typer.textContent += txt[ti++]; setTimeout(type, 40); } else { setTimeout(() => { document.getElementById('typer-cursor').style.display = 'none'; }, 2000); } })();
+</script>
+</body>
+</html>

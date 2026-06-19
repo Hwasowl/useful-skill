@@ -1,0 +1,21 @@
+<!-- COMPONENT: quote-slide -->
+<!-- SLOTS: quote-text, source -->
+<!-- REQUIRES: keynote/theme.css -->
+<!-- FIXED: .kn-q 인용문 스타일, 중앙 정렬, 큰따옴표 장식 -->
+<!-- VARIANTS:
+  - interpretation: 발표자 해석 텍스트 (0~2줄)
+  - quote-size: --kn-quote 오버라이드 (긴 인용문이면 축소)
+  - deco-position: 큰따옴표 위치 (중앙 or 좌측)
+-->
+
+<section id="quote" data-label="인용" class="section kn">
+  <div class="wrap" style="text-align:center;max-width:800px;">
+    <div class="kn-deco-quote" data-a>"</div>
+    <blockquote class="kn-q" style="margin-top:1rem;" data-ks>
+      사람들은 당신이 만든 것을 사지 않는다. 당신이 왜 만들었는지를 산다.
+    </blockquote>
+    <cite class="kn-b" style="display:block;margin-top:clamp(1rem,3vh,2rem);opacity:0.5;font-style:normal;">
+      — Simon Sinek
+    </cite>
+  </div>
+</section>

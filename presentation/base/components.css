@@ -1,0 +1,201 @@
+/* ================================================================
+   Components CSS — 테마 독립 컴포넌트 스타일
+   CSS 변수만 사용하여 테마 교체 시 자동 반영
+   ================================================================ */
+
+/* ---- 스냅 스크롤 ---- */
+html, body {
+  scroll-snap-type: y mandatory;
+  overflow-y: scroll;
+  height: 100%;
+}
+
+/* ---- 레이아웃 ---- */
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
+@media (max-width: 640px) { .wrap { padding: 0 20px; } }
+
+/* 모든 섹션 = 정확히 1 뷰포트 */
+.section {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  scroll-snap-align: start;
+}
+
+/* section 안의 .wrap = 콘텐츠 영역, 90vh 제한, 내부 스크롤 허용 */
+.section > .wrap {
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-top: 5vh;
+  padding-bottom: 5vh;
+}
+
+.section-title {
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: clamp(8px, 1.5vh, 16px);
+}
+
+.section-subtitle {
+  font-size: clamp(14px, 1.8vw, 17px);
+  color: var(--muted-fg);
+  line-height: 1.7;
+  margin-bottom: clamp(24px, 4vh, 48px);
+}
+
+/* ---- 프로그레스 바 ---- */
+#progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 1000;
+  background: linear-gradient(90deg, var(--accent), var(--info));
+  transform-origin: left; transform: scaleX(0);
+}
+
+/* ---- 우측 내비 ---- */
+#nav {
+  position: fixed; right: 20px; top: 50%; transform: translateY(-50%);
+  z-index: 900; display: flex; flex-direction: column; gap: 10px;
+}
+@media (max-width: 1280px) { #nav { display: none; } }
+
+.dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--border); cursor: pointer;
+  transition: all .3s; position: relative;
+}
+.dot.active {
+  background: var(--accent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 50%, transparent);
+  transform: scale(1.4);
+}
+.dot .label {
+  position: absolute; right: 18px; top: 50%; transform: translateY(-50%);
+  white-space: nowrap; font-size: 11px; color: var(--muted-fg);
+  background: var(--card); border: 1px solid var(--border);
+  padding: 3px 8px; border-radius: 4px;
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.dot:hover .label { opacity: 1; }
+
+/* ---- 카드 ---- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+}
+
+/* ---- 코드 블록 ---- */
+.codeblock {
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.codeblock-title {
+  padding: 10px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid var(--code-border);
+}
+.codeblock pre {
+  margin: 0;
+  padding: 20px;
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 40vh;
+  font-family: 'SF Mono', SFMono-Regular, ui-monospace, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--fg);
+  white-space: pre;
+}
+
+/* ---- Collapsible ---- */
+.coll-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .3s ease;
+}
+.coll-body.open { grid-template-rows: 1fr; }
+.coll-body > div { overflow: hidden; }
+
+.coll-head {
+  cursor: pointer; user-select: none;
+  display: flex; align-items: center; padding: 4px 0;
+}
+.coll-head .chev {
+  display: inline-block; transition: transform .3s;
+  font-size: 10px; margin-right: 8px; color: var(--accent);
+}
+.coll-head.open .chev { transform: rotate(90deg); }
+
+/* ---- 플립 카드 ---- */
+.flip { perspective: 1000px; cursor: pointer; }
+.flip-inner {
+  position: relative; width: 100%; min-height: 160px;
+  transition: transform .6s; transform-style: preserve-3d;
+}
+.flip.on .flip-inner { transform: rotateX(180deg); }
+
+.flip-f, .flip-b {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  border-radius: var(--radius); padding: 28px;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.flip-f { background: var(--card); border: 1px solid var(--border); }
+.flip-b { background: var(--muted); border: 1px solid var(--border); transform: rotateX(180deg); }
+
+/* ---- 바 차트 ---- */
+.bar {
+  transition: width 1s ease-out;
+  border-radius: 12px;
+  height: 100%;
+}
+
+/* ---- 서비스 격자 ---- */
+.svc {
+  opacity: 0; transform: scale(.85);
+  transition: opacity .4s ease-out, transform .4s ease-out;
+}
+.svc.v { opacity: 1; transform: scale(1); }
+
+/* ---- Phase 태그 ---- */
+.phase-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* ---- 스크롤 fade-in ---- */
+[data-a] {
+  opacity: 0; transform: translateY(24px);
+  transition: opacity .6s ease-out, transform .6s ease-out;
+}
+[data-a].v { opacity: 1; transform: translateY(0); }
+[data-a][data-d="1"] { transition-delay: .1s; }
+[data-a][data-d="2"] { transition-delay: .2s; }
+[data-a][data-d="3"] { transition-delay: .3s; }
+[data-a][data-d="4"] { transition-delay: .4s; }
+[data-a][data-d="5"] { transition-delay: .5s; }
+
+/* ---- Hero 타이핑 커서 ---- */
+.cursor {
+  display: inline-block; width: 3px; height: 1em;
+  background: var(--accent); margin-left: 2px;
+  vertical-align: text-bottom;
+  animation: blink .7s step-end infinite;
+}
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+/* ---- 스크롤 인디케이터 바운스 ---- */
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+.bob { animation: bob 2s ease-in-out infinite; }

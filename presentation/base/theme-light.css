@@ -1,0 +1,58 @@
+/* ================================================================
+   Light Theme — 프레젠테이션 기본 테마
+   밝은 프로젝터 환경에서 가독성 최적화
+   ================================================================ */
+
+:root {
+  /* 배경/전경 */
+  --bg: #ffffff;
+  --fg: #1a1a2e;
+  --card: #f8f9fc;
+  --muted: #f0f1f5;
+  --muted-fg: #6b7280;
+  --border: #e2e4e9;
+
+  /* 시맨틱 강조색 */
+  --accent: #0d6efd;
+  --cyan: #0891b2;
+  --success: #16a34a;
+  --danger: #dc2626;
+  --warning: #d97706;
+  --info: #2563eb;
+
+  /* 코드 블록 */
+  --code-bg: #f6f8fa;
+  --code-border: #e2e4e9;
+
+  /* 코드 신택스 */
+  --sk: #8250df;   /* keyword — purple */
+  --ss: #0a3069;   /* string — dark blue */
+  --sn: #0550ae;   /* name/func — blue */
+  --so: #0891b2;   /* operator — teal */
+  --sc: #6e7781;   /* comment — gray */
+  --st: #0550ae;   /* type — blue */
+  --snum: #cf222e; /* number — red */
+
+  /* 유틸 */
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg); color: var(--fg); overflow-x: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Pretendard', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "rlig" 1, "calt" 1;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  line-height: 1.6;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted-fg); }

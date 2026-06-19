@@ -1,0 +1,45 @@
+<!-- COMPONENT: summary-card -->
+<!-- SLOTS: title, items[] -->
+<!-- REQUIRES: components.css (.card) -->
+<!-- FIXED: .card 스타일, bullet 리스트 -->
+<!-- VARIANTS:
+  - style: 기본 or 강조(accent border-left)
+  - icon: bullet 앞 아이콘 (default, check, arrow)
+  - columns: 1열 or 2열
+-->
+
+<section id="summary" class="section" data-label="제안">
+  <div class="wrap" style="max-width:800px;">
+
+    <h2 class="section-title" style="text-align:center;" data-a>Q2 계획</h2>
+    <p class="section-subtitle" style="text-align:center;" data-a data-d="1">우선순위 및 필요 리소스</p>
+
+    <div class="card" style="border-left:4px solid var(--accent);" data-a data-d="2">
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:20px;">핵심 추진 항목</h3>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:16px;">
+        <li style="display:flex;align-items:flex-start;gap:12px;">
+          <span style="color:var(--accent);font-weight:700;flex-shrink:0;">01</span>
+          <div>
+            <div style="font-weight:600;margin-bottom:4px;">레거시 API 마이그레이션 완료</div>
+            <div style="font-size:13px;color:var(--muted-fg);">잔여 12건 해소, 추가 인력 2명 필요</div>
+          </div>
+        </li>
+        <li style="display:flex;align-items:flex-start;gap:12px;">
+          <span style="color:var(--accent);font-weight:700;flex-shrink:0;">02</span>
+          <div>
+            <div style="font-weight:600;margin-bottom:4px;">모니터링 고도화</div>
+            <div style="font-size:13px;color:var(--muted-fg);">장애 사전 감지율 90% 목표</div>
+          </div>
+        </li>
+        <li style="display:flex;align-items:flex-start;gap:12px;">
+          <span style="color:var(--accent);font-weight:700;flex-shrink:0;">03</span>
+          <div>
+            <div style="font-weight:600;margin-bottom:4px;">테스트 자동화 확대</div>
+            <div style="font-size:13px;color:var(--muted-fg);">코드 커버리지 80% 달성</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+</section>

@@ -1,0 +1,56 @@
+<!-- COMPONENT: hero-metric -->
+<!-- SLOTS: title, subtitle, metrics(3) -->
+<!-- REQUIRES: animations.js (typer, countUp) -->
+<!-- FIXED: 100vh 풀페이지, 중앙 정렬, 타이핑 효과 구조, 메트릭 3열 grid -->
+<!-- VARIANTS:
+  - metrics-count: 메트릭 개수 (2~4개, grid-template-columns 조정)
+  - accent-color: 메트릭 숫자 색상 (CSS 변수 사용: --accent, --success, --danger 등)
+  - subtitle-position: 부제 위치 (타이틀 위 or 아래)
+  - typing-speed: data-speed 속성 (30~60ms)
+-->
+
+<section id="hero" data-label="시작" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:80px 32px;">
+  <div class="wrap" style="text-align:center;">
+
+    <h1 class="section-title" style="font-size:clamp(2rem,4vw,3rem);white-space:nowrap;" data-a>
+      <span id="typer" data-text="코루틴으로 API 응답시간을 75% 줄였습니다"></span><span class="cursor" id="typer-cursor"></span>
+    </h1>
+
+    <p class="section-subtitle" data-a data-d="1">
+      Kotlin Coroutine의 Structured Concurrency를 활용한 실전 성능 개선 사례
+    </p>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:32px;max-width:720px;margin:0 auto;" data-a data-d="2">
+
+      <!-- 메트릭 1: 응답시간 단축 -->
+      <div>
+        <div style="font-size:clamp(2.2rem,3.5vw,3rem);font-weight:800;color:var(--accent);">
+          <span data-cu data-to="75" data-su="%" data-dec="0">0%</span>
+        </div>
+        <div style="font-size:14px;color:var(--muted-fg);margin-top:8px;">응답시간 단축</div>
+      </div>
+
+      <!-- 메트릭 2: P99 레이턴시 -->
+      <div>
+        <div style="font-size:clamp(2.2rem,3.5vw,3rem);font-weight:800;white-space:nowrap;">
+          <span data-cu data-to="3.5" data-su="s" data-dec="1" style="color:var(--danger);">0s</span>
+          <span style="color:var(--muted-fg);font-size:0.6em;vertical-align:middle;">→</span>
+          <span data-cu data-to="0.9" data-su="s" data-dec="1" style="color:var(--success);">0s</span>
+        </div>
+        <div style="font-size:14px;color:var(--muted-fg);margin-top:8px;">P99 레이턴시</div>
+      </div>
+
+      <!-- 메트릭 3: 처리량 -->
+      <div>
+        <div style="font-size:clamp(2.2rem,3.5vw,3rem);font-weight:800;color:var(--cyan);">
+          <span data-cu data-to="2.3" data-su="x" data-dec="1">0x</span>
+        </div>
+        <div style="font-size:14px;color:var(--muted-fg);margin-top:8px;">처리량 향상</div>
+      </div>
+
+    </div>
+
+    <div class="bob" style="margin-top:64px;color:var(--muted-fg);font-size:14px;" data-a data-d="3">scroll ↓</div>
+
+  </div>
+</section>

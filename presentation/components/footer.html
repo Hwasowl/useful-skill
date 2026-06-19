@@ -1,0 +1,26 @@
+<!-- COMPONENT: footer -->
+<!-- SLOTS: title, subtitle, tags -->
+<!-- REQUIRES: animations.js (fade-in) -->
+<!-- FIXED: 중앙 정렬, 마무리 구조 -->
+<!-- VARIANTS:
+  - title: "감사합니다" or "Q&A" or 커스텀
+  - tags: 키워드 pill 개수 (3~8개)
+  - tag-style: pill 스타일 (border or filled)
+-->
+
+<section id="footer" class="section" data-label="마무리">
+  <div class="wrap" style="text-align:center;">
+
+    <h2 class="section-title" data-a>감사합니다</h2>
+    <p class="section-subtitle" data-a data-d="1">코루틴 병렬화로 사용자 경험과 서버 효율을 동시에 개선했습니다</p>
+
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;" data-a data-d="2">
+      <span style="display:inline-block;padding:6px 16px;border-radius:100px;font-size:13px;font-weight:600;background:var(--muted);color:var(--fg);">Kotlin Coroutine</span>
+      <span style="display:inline-block;padding:6px 16px;border-radius:100px;font-size:13px;font-weight:600;background:var(--muted);color:var(--fg);">async/await</span>
+      <span style="display:inline-block;padding:6px 16px;border-radius:100px;font-size:13px;font-weight:600;background:var(--muted);color:var(--fg);">SupervisorJob</span>
+      <span style="display:inline-block;padding:6px 16px;border-radius:100px;font-size:13px;font-weight:600;background:var(--muted);color:var(--fg);">withTimeout</span>
+      <span style="display:inline-block;padding:6px 16px;border-radius:100px;font-size:13px;font-weight:600;background:var(--muted);color:var(--fg);">Circuit Breaker</span>
+    </div>
+
+  </div>
+</section>

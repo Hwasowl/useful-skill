@@ -1,0 +1,28 @@
+<!-- COMPONENT: split-visual -->
+<!-- SLOTS: title, description, visual-content (emoji/img/illustration placeholder) -->
+<!-- REQUIRES: keynote/theme.css -->
+<!-- NOTE: .wrap을 사용하지 않음 — 풀블리드 2열 그리드 -->
+<!-- FIXED: .kn-split 2열 그리드, 100vh -->
+<!-- VARIANTS:
+  - ratio: 좌우 비율 (1:1, 2:1, 1:2 — grid-template-columns)
+  - reverse: 좌우 반전 (텍스트 오른쪽, 비주얼 왼쪽)
+  - visual-type: 오른쪽 영역 (이모지, 텍스트 비교, 키워드 그룹, Before/After, 리스트)
+  - both-text: 양쪽 모두 텍스트 (.kn-split-text 양쪽 사용, 비교 구도)
+  - visual-bg: 비주얼 영역 배경색 (--muted, --accent 등)
+-->
+
+<section id="solution" data-label="솔루션" class="section kn" style="padding:0;">
+  <div class="kn-split">
+    <div class="kn-split-text">
+      <div>
+        <h2 class="kn-t" style="font-size:clamp(1.8rem,4vw,3rem);" data-ks>3초의 벽을 넘다</h2>
+        <p class="kn-b" style="margin-top:clamp(1rem,2vh,1.5rem);" data-ks data-d="1">
+          첫 화면 로딩부터 핵심 기능 도달까지, 사용자가 기다리지 않는 경험을 설계했습니다.
+        </p>
+      </div>
+    </div>
+    <div class="kn-split-visual" data-ks>
+      ⚡
+    </div>
+  </div>
+</section>

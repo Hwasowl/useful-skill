@@ -1,0 +1,127 @@
+/* ================================================================
+   Keynote 테마
+   풀스크린 비주얼, 큰 타이포, 감정적 흐름
+   배경색 전환으로 분위기 변화
+   ================================================================ */
+
+:root {
+  --accent: #6366f1;
+
+  /* keynote 타이포 */
+  --kn-title: clamp(2.5rem, 6vw, 5rem);
+  --kn-title-w: 900;
+  --kn-body: clamp(1.1rem, 2vw, 1.5rem);
+  --kn-body-w: 300;
+  --kn-quote: clamp(1.6rem, 3.5vw, 2.8rem);
+  --kn-number: clamp(4rem, 12vw, 10rem);
+
+  /* 섹션별 배경/전경 (inline --s-bg, --s-fg로 오버라이드) */
+  --s-bg: var(--bg);
+  --s-fg: var(--fg);
+}
+
+/* ---- keynote 섹션 ---- */
+.kn {
+  background: var(--s-bg);
+  color: var(--s-fg);
+}
+
+/* ---- 타이포 ---- */
+.kn-t {
+  font-size: var(--kn-title);
+  font-weight: var(--kn-title-w);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.kn-b {
+  font-size: var(--kn-body);
+  font-weight: var(--kn-body-w);
+  line-height: 1.7;
+  opacity: 0.75;
+}
+.kn-q {
+  font-size: var(--kn-quote);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.4;
+}
+.kn-n {
+  font-size: var(--kn-number);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+}
+
+/* ---- scale-in 애니메이션 ---- */
+[data-ks] {
+  opacity: 0;
+  transform: scale(0.88);
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+[data-ks].v { opacity: 1; transform: scale(1); }
+[data-ks][data-d="1"] { transition-delay: 0.15s; }
+[data-ks][data-d="2"] { transition-delay: 0.3s; }
+[data-ks][data-d="3"] { transition-delay: 0.45s; }
+
+/* ---- stagger 리스트 아이템 ---- */
+.kn-si {
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+}
+.kn-si.v { opacity: 1; transform: translateX(0); }
+
+/* ---- 큰 따옴표 장식 ---- */
+.kn-deco-quote {
+  font-size: 5rem;
+  line-height: 1;
+  opacity: 0.2;
+  color: var(--accent);
+}
+
+/* ---- split visual ---- */
+.kn-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  height: 100vh;
+}
+.kn-split-text {
+  display: flex;
+  align-items: center;
+  padding: 0 clamp(2rem, 5vw, 6rem);
+}
+.kn-split-visual {
+  background: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 6rem;
+  opacity: 0.3;
+}
+@media (max-width: 768px) {
+  .kn-split { grid-template-columns: 1fr; height: auto; min-height: 100vh; }
+  .kn-split-text { padding: 3rem 2rem; }
+  .kn-split-visual { min-height: 40vh; }
+}
+
+/* ---- CTA 버튼 ---- */
+.kn-btn {
+  display: inline-block;
+  padding: 12px 32px;
+  border-radius: 100px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+.kn-btn:hover { opacity: 0.85; }
+.kn-btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.kn-btn-secondary {
+  background: transparent;
+  border: 1px solid currentColor;
+  color: var(--s-fg, var(--fg));
+}

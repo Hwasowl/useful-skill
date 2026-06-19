@@ -1,0 +1,28 @@
+<!-- COMPONENT: statement-list -->
+<!-- SLOTS: statements[] (3~5개 텍스트) -->
+<!-- REQUIRES: keynote/theme.css, keynote-animations (data-kn-stagger) -->
+<!-- FIXED: data-kn-stagger, .kn-si 아이템, 수직 나열 -->
+<!-- VARIANTS:
+  - item-structure: 제목만 or 제목+부연 쌍
+  - numbering: 번호 표시 여부 (01, 02... or 없음)
+  - separator: 아이템 사이 구분선 (border-bottom or 없음)
+  - title-weight: 제목 font-weight (600~800)
+  - max-width: 리스트 최대 너비 (640px~900px)
+-->
+
+<section id="points" data-label="핵심" class="section kn">
+  <div class="wrap" style="max-width:800px;" data-kn-stagger>
+    <div class="kn-si" style="padding:clamp(16px,2.5vh,28px) 0;border-bottom:1px solid var(--border);font-size:clamp(1.2rem,2.5vw,1.8rem);font-weight:600;">
+      측정할 수 없으면 개선할 수 없다
+    </div>
+    <div class="kn-si" style="padding:clamp(16px,2.5vh,28px) 0;border-bottom:1px solid var(--border);font-size:clamp(1.2rem,2.5vw,1.8rem);font-weight:600;">
+      속도는 기능이다
+    </div>
+    <div class="kn-si" style="padding:clamp(16px,2.5vh,28px) 0;border-bottom:1px solid var(--border);font-size:clamp(1.2rem,2.5vw,1.8rem);font-weight:600;">
+      사용자는 기다리지 않는다
+    </div>
+    <div class="kn-si" style="padding:clamp(16px,2.5vh,28px) 0;font-size:clamp(1.2rem,2.5vw,1.8rem);font-weight:600;">
+      작은 개선이 큰 차이를 만든다
+    </div>
+  </div>
+</section>

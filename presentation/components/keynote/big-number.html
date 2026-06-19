@@ -1,0 +1,22 @@
+<!-- COMPONENT: big-number -->
+<!-- SLOTS: value, suffix, decimals, label -->
+<!-- REQUIRES: keynote/theme.css, animations.js (countup) -->
+<!-- FIXED: .kn-n 숫자 스타일, data-cu countup, 중앙 정렬 -->
+<!-- VARIANTS:
+  - bg-color: --s-bg (기본 흰색, accent 색, dark)
+  - fg-color: --s-fg
+  - context-lines: 맥락 텍스트 줄 수 (2~4)
+  - source: 출처 텍스트 여부
+  - number-color: 숫자 색상 (기본 --accent, 배경색에 따라 #fff)
+-->
+
+<section id="impact" data-label="임팩트" class="section kn">
+  <div class="wrap" style="text-align:center;">
+    <div class="kn-n" data-ks>
+      <span data-cu data-to="73" data-su="%" data-dec="0">0%</span>
+    </div>
+    <p class="kn-b" style="margin-top:clamp(0.5rem,2vh,1.5rem);" data-ks data-d="1">
+      의 사용자가 3초 안에 이탈합니다
+    </p>
+  </div>
+</section>

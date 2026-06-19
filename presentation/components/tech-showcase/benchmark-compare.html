@@ -1,0 +1,60 @@
+<!-- COMPONENT: benchmark-compare -->
+<!-- SLOTS: title, items[2] with name, metrics[] -->
+<!-- REQUIRES: components.css (.card), animations.js -->
+<!-- FIXED: 2열 비교 구도, .card 스타일 -->
+<!-- VARIANTS:
+  - highlight: 어느 쪽을 강조할지 (left, right, none)
+  - metric-count: 비교 항목 수 (3~6)
+  - unit: 각 메트릭의 단위
+-->
+
+<section id="benchmark" class="section" data-label="비교">
+  <div class="wrap">
+
+    <h2 class="section-title" style="text-align:center;" data-a>성능 비교</h2>
+    <p class="section-subtitle" style="text-align:center;" data-a data-d="1">핵심 지표 기준 비교</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;" data-a data-d="2">
+
+      <!-- 왼쪽: 기존 기술 -->
+      <div class="card">
+        <h3 style="font-size:18px;font-weight:700;margin-bottom:20px;color:var(--muted-fg);">Node.js</h3>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div>
+            <div style="font-size:12px;color:var(--muted-fg);">HTTP req/s</div>
+            <div style="font-size:clamp(1.4rem,3vw,2rem);font-weight:800;color:var(--fg);">45,000</div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--muted-fg);">시작 시간</div>
+            <div style="font-size:clamp(1.4rem,3vw,2rem);font-weight:800;color:var(--fg);">150ms</div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--muted-fg);">설치 속도</div>
+            <div style="font-size:clamp(1.4rem,3vw,2rem);font-weight:800;color:var(--fg);">32s</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 오른쪽: 새 기술 (강조) -->
+      <div class="card" style="border-color:var(--accent);border-top:3px solid var(--accent);">
+        <h3 style="font-size:18px;font-weight:700;margin-bottom:20px;color:var(--accent);">Bun</h3>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div>
+            <div style="font-size:12px;color:var(--muted-fg);">HTTP req/s</div>
+            <div style="font-size:clamp(1.4rem,3vw,2rem);font-weight:800;color:var(--success);">180,000</div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--muted-fg);">시작 시간</div>
+            <div style="font-size:clamp(1.4rem,3vw,2rem);font-weight:800;color:var(--success);">6ms</div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--muted-fg);">설치 속도</div>
+            <div style="font-size:clamp(1.4rem,3vw,2rem);font-weight:800;color:var(--success);">2s</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>

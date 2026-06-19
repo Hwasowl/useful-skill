@@ -1,0 +1,30 @@
+<!-- COMPONENT: text-slide -->
+<!-- SLOTS: title, paragraphs[] -->
+<!-- REQUIRES: keynote/theme.css (.kn-t, .kn-b) -->
+<!-- FIXED: 중앙 정렬, max-width 800px -->
+<!-- VARIANTS:
+  - align: 텍스트 정렬 (center, left)
+  - title-size: 제목 크기 (기본 .kn-t, 축소 시 section-title)
+  - paragraph-count: 단락 수 (1~4)
+  - emphasis: 강조 단어에 --accent 색상 사용 여부
+-->
+
+<section id="text-topic" data-label="주제" class="section kn">
+  <div class="wrap" style="max-width:800px;">
+    <h2 class="kn-t" style="font-size:clamp(1.8rem,4vw,3rem);" data-ks>우리가 흔히 하는 실수</h2>
+    <div style="margin-top:clamp(1.5rem,3vh,2.5rem);">
+      <p class="kn-b" data-ks data-d="1" style="opacity:0.85;margin-bottom:1.2rem;">
+        코드의 논리만 보고 작성자의 맥락을 묻지 않는다.
+        "왜 이렇게 했는지"를 먼저 이해하면 리뷰 코멘트의 질이 달라진다.
+      </p>
+      <p class="kn-b" data-ks data-d="2" style="opacity:0.85;margin-bottom:1.2rem;">
+        사소한 스타일 지적에 시간을 쏟는다.
+        린터로 자동화할 수 있는 것을 사람이 하고 있다면 프로세스가 잘못된 것이다.
+      </p>
+      <p class="kn-b" data-ks data-d="3" style="opacity:0.85;">
+        대안 없이 "이건 아닌 것 같다"고 말한다.
+        비판에는 반드시 제안이 따라야 한다.
+      </p>
+    </div>
+  </div>
+</section>

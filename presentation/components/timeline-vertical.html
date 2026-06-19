@@ -1,0 +1,50 @@
+<!-- COMPONENT: timeline-vertical -->
+<!-- SLOTS: phases(4) with tag, title, description -->
+<!-- REQUIRES: animations.js (fade-in) -->
+<!-- FIXED: .card 구조, border-left 색상, .phase-tag -->
+<!-- VARIANTS:
+  - columns: grid 열 수 — 2개→2열, 3개→3열, 4개→2x2, 5개+→수직 리스트
+  - card-padding: 카드 패딩 (16px~28px, 아이템 많을 때 축소)
+  - max-width: 그리드 최대 너비 (640px~960px)
+-->
+
+<section id="timeline" class="section" data-label="타임라인">
+  <div class="wrap">
+
+    <h2 class="section-title" style="text-align:center;" data-a>개선 여정</h2>
+    <p class="section-subtitle" style="text-align:center;" data-a data-d="1">4단계에 걸친 점진적 성능 개선 과정</p>
+
+    <div style="display:flex;flex-direction:column;gap:24px;max-width:640px;margin:0 auto;">
+
+      <!-- Phase 0 -->
+      <div class="card" style="border-left:3px solid var(--muted-fg);" data-a>
+        <span class="phase-tag" style="background:color-mix(in srgb,var(--muted-fg) 15%,transparent);color:var(--muted-fg);">Phase 0</span>
+        <h3 style="font-size:18px;font-weight:700;margin:12px 0 8px;">현황 분석</h3>
+        <p style="font-size:14px;color:var(--muted-fg);line-height:1.7;">API 응답시간 P99 3.5초. 5개 외부 서비스를 순차 호출하며, 각 서비스의 레이턴시가 누적되는 구조를 확인했다.</p>
+      </div>
+
+      <!-- Phase 1 -->
+      <div class="card" style="border-left:3px solid var(--info);" data-a data-d="1">
+        <span class="phase-tag" style="background:color-mix(in srgb,var(--info) 15%,transparent);color:var(--info);">Phase 1</span>
+        <h3 style="font-size:18px;font-weight:700;margin:12px 0 8px;">async/await 도입</h3>
+        <p style="font-size:14px;color:var(--muted-fg);line-height:1.7;">독립적인 API 호출을 async로 전환하고 await로 결과를 수집. 병렬 실행만으로 응답시간 60% 단축.</p>
+      </div>
+
+      <!-- Phase 2 -->
+      <div class="card" style="border-left:3px solid var(--warning);" data-a data-d="2">
+        <span class="phase-tag" style="background:color-mix(in srgb,var(--warning) 15%,transparent);color:var(--warning);">Phase 2</span>
+        <h3 style="font-size:18px;font-weight:700;margin:12px 0 8px;">Structured Concurrency</h3>
+        <p style="font-size:14px;color:var(--muted-fg);line-height:1.7;">supervisorScope로 실패 격리. 필수 서비스 실패 시 즉시 중단, 선택 서비스 실패 시 기본값 반환으로 안정성 확보.</p>
+      </div>
+
+      <!-- Phase 3 -->
+      <div class="card" style="border-left:3px solid var(--success);" data-a data-d="3">
+        <span class="phase-tag" style="background:color-mix(in srgb,var(--success) 15%,transparent);color:var(--success);">Phase 3</span>
+        <h3 style="font-size:18px;font-weight:700;margin:12px 0 8px;">타임아웃과 관측가능성</h3>
+        <p style="font-size:14px;color:var(--muted-fg);line-height:1.7;">withTimeout으로 서비스별 SLA 보장. 타임아웃 발생률, 응답시간 분포 메트릭을 대시보드에 추가하여 운영 가시성 확보.</p>
+      </div>
+
+    </div>
+
+  </div>
+</section>
