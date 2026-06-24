@@ -1,0 +1,32 @@
+{
+  "language": "kr",
+  "lineLayout": "expanded",
+  "pathLevels": 2,
+  "elementOrder": [
+    "project",
+    "tools",
+    "context",
+    "usage",
+    "memory",
+    "environment",
+    "agents",
+    "todos"
+  ],
+  "display": {
+    "showConfigCounts": true,
+    "showDuration": true
+  },
+  "colors": {
+    "context": "cyan",
+    "usage": "cyan",
+    "warning": "yellow",
+    "usageWarning": "magenta",
+    "critical": "red",
+    "model": "cyan",
+    "project": "yellow",
+    "git": "magenta",
+    "gitBranch": "cyan",
+    "label": "dim",
+    "custom": "#FF6600"
+  }
+}
